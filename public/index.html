@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopWave</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+<!-- ── NAVBAR ─────────────────────────────────────────────── -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <a class="logo" href="#" onclick="navigate('home')">Shop<span>Wave</span></a>
+    <div class="nav-search">
+      <input id="searchInput" type="text" placeholder="Search products…" oninput="handleSearch(this.value)" />
+      <span class="search-icon">⌕</span>
+    </div>
+    <div class="nav-actions">
+      <button class="nav-btn" onclick="navigate('home')">Shop</button>
+      <button class="nav-btn" id="authNavBtn" onclick="navigate('auth')">Sign In</button>
+      <button class="nav-btn cart-btn" onclick="navigate('cart')">
+        <span>🛒</span><span id="cartCount" class="cart-badge hidden">0</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ── VIEWS ──────────────────────────────────────────────── -->
+<main id="app">
+
+  <!-- HOME -->
+  <div id="view-home" class="view active">
+    <section class="hero">
+      <div class="hero-text">
+        <p class="hero-eyebrow">New Season Arrivals</p>
+        <h1>Curated for the<br/><em>discerning</em> few.</h1>
+        <p class="hero-sub">Discover products crafted with intention — where design meets function.</p>
+        <button class="btn-primary" onclick="document.getElementById('products-section').scrollIntoView({behavior:'smooth'})">Explore Collection</button>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-blob"></div>
+        <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80" alt="featured" class="hero-img" />
+      </div>
+    </section>
+
+    <section id="products-section" class="products-section">
+      <div class="section-header">
+        <h2>Our Collection</h2>
+        <div class="filters">
+          <div class="category-pills" id="categoryPills"></div>
+          <select id="sortSelect" onchange="applyFilters()">
+            <option value="">Sort: Featured</option>
+            <option value="price-asc">Price: Low → High</option>
+            <option value="price-desc">Price: High → Low</option>
+            <option value="rating">Top Rated</option>
+          </select>
+        </div>
+      </div>
+      <div class="product-grid" id="productGrid"></div>
+    </section>
+  </div>
+
+  <!-- PRODUCT DETAIL -->
+  <div id="view-product" class="view">
+    <div class="product-detail-wrap" id="productDetail"></div>
+  </div>
+
+  <!-- CART -->
+  <div id="view-cart" class="view">
+    <div class="cart-wrap">
+      <h2>Your Cart</h2>
+      <div class="cart-content">
+        <div id="cartItems" class="cart-items"></div>
+        <div class="cart-summary" id="cartSummary"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECKOUT -->
+  <div id="view-checkout" class="view">
+    <div class="checkout-wrap">
+      <h2>Checkout</h2>
+      <div class="checkout-grid">
+        <div class="checkout-form">
+          <h3>Shipping Address</h3>
+          <input type="text" id="co-name" placeholder="Full Name" class="inp" />
+          <input type="text" id="co-address" placeholder="Street Address" class="inp" />
+          <div class="inp-row">
+            <input type="text" id="co-city" placeholder="City" class="inp" />
+            <input type="text" id="co-zip" placeholder="ZIP Code" class="inp" />
+          </div>
+          <h3>Payment</h3>
+          <div class="payment-options">
+            <label class="pay-opt"><input type="radio" name="pay" value="Credit Card" checked /> Credit Card</label>
+            <label class="pay-opt"><input type="radio" name="pay" value="PayPal" /> PayPal</label>
+            <label class="pay-opt"><input type="radio" name="pay" value="Cash on Delivery" /> Cash on Delivery</label>
+          </div>
+          <button class="btn-primary full-w" onclick="placeOrder()">Place Order</button>
+        </div>
+        <div class="checkout-summary" id="checkoutSummary"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTH -->
+  <div id="view-auth" class="view">
+    <div class="auth-wrap">
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Sign In</button>
+          <button class="auth-tab" id="tabRegister" onclick="switchTab('register')">Register</button>
+        </div>
+        <div id="authLogin">
+          <input type="email" id="loginEmail" placeholder="Email" class="inp" />
+          <input type="password" id="loginPassword" placeholder="Password" class="inp" />
+          <p id="loginError" class="form-error"></p>
+          <button class="btn-primary full-w" onclick="handleLogin()">Sign In</button>
+        </div>
+        <div id="authRegister" style="display:none">
+          <input type="text" id="regName" placeholder="Full Name" class="inp" />
+          <input type="email" id="regEmail" placeholder="Email" class="inp" />
+          <input type="password" id="regPassword" placeholder="Password (min 6 chars)" class="inp" />
+          <p id="regError" class="form-error"></p>
+          <button class="btn-primary full-w" onclick="handleRegister()">Create Account</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDER SUCCESS -->
+  <div id="view-success" class="view">
+    <div class="success-wrap">
+      <div class="success-icon">✓</div>
+      <h2>Order Confirmed!</h2>
+      <p id="successMsg"></p>
+      <button class="btn-primary" onclick="navigate('home')">Continue Shopping</button>
+    </div>
+  </div>
+
+  <!-- ORDERS -->
+  <div id="view-orders" class="view">
+    <div class="orders-wrap">
+      <h2>My Orders</h2>
+      <div id="ordersList"></div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ── TOAST ───────────────────────────────────────────────── -->
+<div id="toast" class="toast"></div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>
